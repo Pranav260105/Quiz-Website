@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>India Quiz App</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>India Quiz App</h1>
+    <p id="welcomeMsg">Welcome! Please create or take a quiz.</p>
+    <div>
+      <button onclick="showPage('loginPage')">Login</button>
+      <button onclick="showPage('registerPage')">Register</button>
+      <button onclick="showPage('quizList')">Take Quiz</button>
+      <button onclick="showPage('createQuiz')">Create Quiz</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Login Page -->
+    <section id="loginPage" class="hidden">
+      <h2>Login</h2>
+      <input type="text" id="loginUsername" placeholder="Username">
+      <input type="password" id="loginPassword" placeholder="Password">
+      <button onclick="handleLogin()">Login</button>
+      <div id="loginMsg"></div>
+    </section>
+
+    <!-- Register Page -->
+    <section id="registerPage" class="hidden">
+      <h2>Register</h2>
+      <input type="text" placeholder="Username">
+      <input type="email" placeholder="Email">
+      <input type="password" placeholder="Password">
+      <button onclick="showPage('homePage')">Register</button>
+    </section>
+
+    <!-- Create Quiz Page -->
+    <section id="createQuiz" class="hidden">
+      <h2>Create New Quiz</h2>
+      <input type="text" placeholder="Quiz Title">
+      <textarea placeholder="Enter Question 1"></textarea>
+      <input type="text" placeholder="Option A">
+      <input type="text" placeholder="Option B">
+      <input type="text" placeholder="Option C">
+      <input type="text" placeholder="Option D">
+      <select>
+        <option>Select Correct Answer</option>
+        <option value="a">A</option>
+        <option value="b">B</option>
+        <option value="c">C</option>
+        <option value="d">D</option>
+      </select>
+      <button>Create Quiz</button>
+    </section>
+
+    <!-- Quiz List -->
+    <section id="quizList" class="hidden">
+      <h2>Available Quizzes</h2>
+      <ul>
+        <li><button onclick="startQuiz()">India General Knowledge Quiz</button></li>
+      </ul>
+    </section>
+
+    <!-- Quiz Taking -->
+    <section id="quizPage" class="hidden">
+      <h2 id="questionText">Question will appear here</h2>
+      <div id="optionsContainer"></div>
+    </section>
+
+    <!-- Results Page -->
+    <section id="resultPage" class="hidden">
+      <h2>Quiz Completed!</h2>
+      <p id="scoreText"></p>
+      <div id="answerReview"></div>
+      <button onclick="showPage('quizList')">Back to Quizzes</button>
+    </section>
+  </main>
+
+  <script>
+    let currentQuestion = 0;
+    let score = 0;
+    const quizData = [
+      {
+        question: "What is the capital of India?",
+        options: { a: "Mumbai", b: "New Delhi", c: "Kolkata", d: "Chennai" },
+        correct: "b"
+      },
+      {
+        question: "Who was the first Prime Minister of India?",
+        options: { a: "Mahatma Gandhi", b: "Dr. B. R. Ambedkar", c: "Jawaharlal Nehru", d: "Rajendra Prasad" },
+        correct: "c"
+      }
+    ];
+
+    let userAnswers = [];
+
+    function showPage(id) {
+      document.querySelectorAll("main section").forEach(sec => sec.classList.add("hidden"));
+      document.getElementById(id).classList.remove("hidden");
+    }
+
+    function handleLogin() {
+      const username = document.getElementById("loginUsername").value.trim();
+      const password = document.getElementById("loginPassword").value.trim();
+      const msgDiv = document.getElementById("loginMsg");
+
+      if (username === "admin" && password === "1234") {
+        msgDiv.innerHTML = "<p class='success'>Login successful!</p>";
+        showPage("homePage");
+      } else {
+        msgDiv.innerHTML = "<p class='error'>Login failed. Incorrect username or password.</p>";
+      }
+    }
+
+    function startQuiz() {
+      currentQuestion = 0;
+      score = 0;
+      userAnswers = [];
+      showPage('quizPage');
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const q = quizData[currentQuestion];
+      document.getElementById("questionText").innerText = q.question;
+      const options = Object.entries(q.options).map(([key, val]) => `
+        <div class="option" onclick="selectAnswer('${key}')">${val}</div>
+      `).join('');
+      document.getElementById("optionsContainer").innerHTML = options;
+    }
+
+    function selectAnswer(ans) {
+      const current = quizData[currentQuestion];
+      userAnswers.push({ question: current.question, selected: ans, correct: current.correct, options: current.options });
+
+      if (ans === current.correct) score++;
+      currentQuestion++;
+
+      if (currentQuestion < quizData.length) {
+        showQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      document.getElementById("scoreText").innerText = `Your score is ${score} out of ${quizData.length}`;
+
+      const review = userAnswers.map(q => {
+        return `
+          <div class="correct-answer">
+            <strong>Q:</strong> ${q.question}<br>
+            <strong>Correct Answer:</strong> ${q.options[q.correct]}<br>
+            <strong>Your Answer:</strong> ${q.options[q.selected] || "No answer"}
+          </div>
+        `;
+      }).join('');
+      document.getElementById("answerReview").innerHTML = review;
+
+      showPage("resultPage");
+    }
+
+    showPage('homePage');
+  </script>
+</body>
+</html>
+
+
